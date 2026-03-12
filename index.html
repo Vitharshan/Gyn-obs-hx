@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gyn &amp; Obs Patient History System | Vithar Creations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    .orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+    .glow-border {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), 0 0 40px rgba(139, 92, 246, 0.2);
+    }
+    .glow-text {
+      text-shadow: 0 0 10px rgba(139, 92, 246, 0.8), 0 0 20px rgba(139, 92, 246, 0.4);
+    }
+    .scan-line {
+      animation: scan 2s linear infinite;
+    }
+    @keyframes scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.8), 0 0 60px rgba(139, 92, 246, 0.4); }
+    }
+    .bed-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .bed-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(139, 92, 246, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .bed-btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    .bed-btn:hover {
+      transform: translateY(-4px) scale(1.05);
+    }
+    .notification-badge {
+      animation: notificationPulse 2s ease-in-out infinite;
+    }
+    @keyframes notificationPulse {
+      0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        transform: scale(1);
+      }
+      50% { 
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        transform: scale(1.1);
+      }
+    }
+    .new-update-glow {
+      animation: newUpdateGlow 2s ease-in-out infinite;
+    }
+    @keyframes newUpdateGlow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.6), 0 0 40px rgba(239, 68, 68, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), 0 0 60px rgba(239, 68, 68, 0.6);
+      }
+    }
+    .modal-enter {
+      animation: modalEnter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes modalEnter {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .cyber-grid {
+      background-image: 
+        linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .hologram {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    input:focus, textarea:focus {
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);
+    }
+  </style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 cyber-grid">
+  
+  <div id="login-screen" class="h-full w-full flex items-center justify-center p-4">
+   <div class="hologram glow-border rounded-3xl p-8 max-w-md w-full modal-enter">
+    <div class="text-center mb-8">
+     <div class="relative inline-block mb-6">
+      <div class="absolute inset-0 bg-purple-500 blur-3xl opacity-50 rounded-full"></div>
+      <div class="relative w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center transform rotate-6">
+       <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+       </svg>
+      </div>
+     </div>
+     <h1 class="orbitron text-3xl font-bold text-white glow-text mb-2">SECURE ACCESS</h1>
+     <p class="text-purple-300 text-sm">Gynecology &amp; Obstetrics Patient History System</p>
+    </div>
+    <div class="space-y-4">
+     <div>
+       <label for="access-code" class="block text-purple-300 text-sm font-medium mb-2 orbitron">ENTER 8-DIGIT ACCESS CODE</label> 
+       <input type="password" id="access-code" class="w-full px-4 py-3 bg-slate-900/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="••••••••" autocomplete="off">
+     </div>
+     <button onclick="validateAccess()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold rounded-xl transition-all pulse-glow orbitron"> AUTHENTICATE </button>
+     <div id="login-error" class="hidden text-red-400 text-sm text-center bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+      Invalid access code. Please try again.
+     </div>
+    </div>
+    
+    <div class="mt-8 pt-6 border-t border-purple-500/20 text-center">
+     <p class="text-purple-400/60 text-xs mb-3">Authorized Personnel Only</p>
+     <p class="text-purple-300 font-bold orbitron tracking-widest text-lg glow-text">VITHAR CREATIONS</p>
+    </div>
+   </div>
+  </div>
+
+  <div id="main-app" class="hidden h-full w-full overflow-auto">
+   <header class="bg-slate-950/80 backdrop-blur-md border-b border-purple-500/30 sticky top-0 z-40">
+    <div class="absolute inset-0 scan-line h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-4">
+       <div class="relative">
+        <div class="absolute inset-0 bg-purple-500 blur-xl opacity-50"></div>
+        <div class="relative w-12 h-12 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
+         <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+         </svg>
+        </div>
+       </div>
+       <div>
+        <h1 class="orbitron text-xl font-bold text-white glow-text">GYN &amp; OBS WARD SYSTEM</h1>
+        <p class="text-purple-400 text-sm">Patient History Management</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-4">
+       <button onclick="showSummaryPage()" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-lg transition-all font-medium orbitron text-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg> VIEW SUMMARY </button>
+       <div class="hidden sm:flex items-center gap-3 bg-purple-900/30 border border-purple-500/30 rounded-xl px-4 py-2">
+        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div><span class="text-purple-200 text-sm font-medium orbitron" id="logged-user">AUTHORIZED</span>
+       </div>
+       <button onclick="logout()" class="text-purple-400 hover:text-purple-300 transition-colors p-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg></button>
+      </div>
+     </div>
+    </div>
+   </header>
+
+   <div class="max-w-7xl mx-auto px-4 py-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+     <div class="hologram rounded-xl p-4 text-center">
+      <p class="text-purple-400 text-xs mb-1 orbitron">TOTAL BEDS</p>
+      <p class="text-white text-2xl font-bold">37</p>
+     </div>
+     <div class="hologram rounded-xl p-4 text-center">
+      <p class="text-purple-400 text-xs mb-1 orbitron">ACTIVE RECORDS</p>
+      <p class="text-green-400 text-2xl font-bold" id="active-count">0</p>
+     </div>
+     <div class="hologram rounded-xl p-4 text-center">
+      <p class="text-purple-400 text-xs mb-1 orbitron">GYN WARD</p>
+      <p class="text-blue-400 text-2xl font-bold">15</p>
+     </div>
+     <div class="hologram rounded-xl p-4 text-center">
+      <p class="text-purple-400 text-xs mb-1 orbitron">OBS WARD</p>
+      <p class="text-pink-400 text-2xl font-bold">22</p>
+     </div>
+    </div>
+   </div>
+
+   <main class="max-w-7xl mx-auto px-4 pb-6 space-y-6">
+    <section class="hologram rounded-2xl p-6 glow-border">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-500 rounded-lg flex items-center justify-center"><span class="text-2xl">🏥</span>
+      </div>
+      <div>
+       <h2 class="orbitron text-xl font-bold text-white">GYNECOLOGY WARD</h2>
+       <p class="text-purple-300 text-sm">A1 - A15 | 15 Beds</p>
+      </div>
+     </div>
+     <div id="gyn-beds" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-3"></div>
+    </section>
+
+    <section class="hologram rounded-2xl p-6 glow-border">
+     <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-500 rounded-lg flex items-center justify-center"><span class="text-2xl">👶</span>
+      </div>
+      <div>
+       <h2 class="orbitron text-xl font-bold text-white">OBSTETRICS WARD</h2>
+       <p class="text-purple-300 text-sm">Sections D, B, C, E | 22 Beds</p>
+      </div>
+     </div>
+     <div class="mb-5">
+      <h3 class="text-sm font-semibold text-purple-300 mb-3 flex items-center gap-2 orbitron"><span class="px-2 py-1 bg-blue-600 rounded text-white text-xs">SECTION D</span> D1 - D4</h3>
+      <div id="obs-d" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3"></div>
+     </div>
+     <div class="mb-5">
+      <h3 class="text-sm font-semibold text-purple-300 mb-3 flex items-center gap-2 orbitron"><span class="px-2 py-1 bg-emerald-600 rounded text-white text-xs">SECTION B</span> B1 - B7</h3>
+      <div id="obs-b" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3"></div>
+     </div>
+     <div class="mb-5">
+      <h3 class="text-sm font-semibold text-purple-300 mb-3 flex items-center gap-2 orbitron"><span class="px-2 py-1 bg-amber-600 rounded text-white text-xs">SECTION C</span> C1 - C7</h3>
+      <div id="obs-c" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3"></div>
+     </div>
+     <div>
+      <h3 class="text-sm font-semibold text-purple-300 mb-3 flex items-center gap-2 orbitron"><span class="px-2 py-1 bg-rose-600 rounded text-white text-xs">SECTION E</span> E1 - E4</h3>
+      <div id="obs-e" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3"></div>
+     </div>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-center gap-6 text-sm">
+     <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-slate-800 border-2 border-purple-500/30"></div><span class="text-purple-300">Empty Bed</span>
+     </div>
+     <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-gradient-to-br from-green-500 to-emerald-500"></div><span class="text-purple-300">Has Patient History</span>
+     </div>
+     <div class="flex items-center gap-2">
+      <div class="relative w-5 h-5 rounded bg-gradient-to-br from-orange-500 to-red-500">
+       <div class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full border border-white"></div>
+      </div><span class="text-purple-300">Updated Today</span>
+     </div>
+    </div>
+   </main>
+
+   <footer class="border-t border-purple-500/30 bg-slate-950/50 backdrop-blur-md mt-8">
+    <div class="max-w-7xl mx-auto px-4 py-6 text-center">
+       <p class="text-purple-300 font-semibold mb-1">Developed by <span class="text-white orbitron">VITHAR CREATIONS</span></p>
+       <p class="text-purple-400/60 text-sm">Copyright © 2026. All rights reserved.</p>
+    </div>
+   </footer>
+
+   <div id="modal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-3xl">
+     <div class="hologram glow-border rounded-2xl overflow-hidden flex flex-col max-h-[90vh] modal-enter">
+      <div class="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4 flex items-center justify-between">
+       <h3 id="modal-title" class="orbitron text-xl font-bold text-white">BED A1</h3>
+       <button onclick="closeModal()" class="text-white/80 hover:text-white transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+       </button>
+      </div>
+      <div class="flex-1 overflow-auto p-6 bg-slate-900/50">
+       
+       <div id="view-mode" class="space-y-4">
+        <div id="no-history" class="text-center py-12">
+         <div class="w-20 h-20 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-10 h-10 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+         </div>
+         <p class="text-purple-300 text-lg mb-2 orbitron">NO PATIENT RECORD</p>
+         <p class="text-purple-400/60 text-sm">Click "Add/Update History" to record patient information</p>
+        </div>
+        <div id="history-content" class="hidden space-y-4">
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Patient Name</p>
+           <p id="view-name" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Age</p>
+           <p id="view-age" class="font-semibold text-white">-</p>
+          </div>
+         </div>
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Diagnosis</p>
+           <p id="view-diagnosis" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-red-500/20 rounded-xl p-4">
+           <p class="text-xs text-red-400 uppercase tracking-wide mb-1 orbitron">Blood Group</p>
+           <p id="view-blood-group" class="font-semibold text-red-300">-</p>
+          </div>
+         </div>
+         <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Gravida</p>
+           <p id="view-gravida" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Para</p>
+           <p id="view-para" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">POA</p>
+           <p id="view-poa" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">LMP</p>
+           <p id="view-lmp" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">EDD</p>
+           <p id="view-edd" class="font-semibold text-white">-</p>
+          </div>
+          <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+           <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">USS EDD</p>
+           <p id="view-uss-edd" class="font-semibold text-white">-</p>
+          </div>
+         </div>
+         <div class="bg-slate-800/50 border border-purple-500/20 rounded-xl p-4">
+          <p class="text-xs text-purple-400 uppercase tracking-wide mb-1 orbitron">Clinical History</p>
+          <p id="view-history" class="text-purple-100 whitespace-pre-wrap">-</p>
+         </div>
+         <div class="bg-gradient-to-r from-orange-900/30 to-red-900/30 border border-orange-500/30 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+           <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+           </svg>
+           <p class="text-xs text-orange-400 uppercase tracking-wide font-semibold orbitron">Daily Updates</p>
+          </div>
+          <div id="view-daily-updates" class="text-purple-100 whitespace-pre-wrap text-sm max-h-48 overflow-y-auto">
+           -
+          </div>
+         </div>
+         <div class="flex items-center justify-between pt-3 border-t border-purple-500/20">
+          <div class="flex items-center gap-2">
+           <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+           </div>
+           <div>
+            <p class="text-xs text-purple-400 orbitron">Updated By</p>
+            <p id="view-updated-by" class="text-white font-medium text-sm">-</p>
+           </div>
+          </div>
+          <div class="text-right">
+           <p class="text-xs text-purple-400 orbitron">Last Updated</p>
+           <p id="view-updated-at" class="text-white font-medium text-sm">-</p>
+          </div>
+         </div>
+        </div>
+       </div>
+       
+       <div id="edit-mode" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+         <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Patient Name *</label> <input type="text" id="input-name" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="Enter patient name">
+         </div>
+         <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Age</label> <input type="text" id="input-age" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="e.g., 28 years">
+         </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+         <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Diagnosis</label> <input type="text" id="input-diagnosis" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="Enter diagnosis">
+         </div>
+         <div><label class="block text-sm font-medium text-red-300 mb-2 orbitron">Blood Group</label>
+          <div class="relative"><select id="input-blood-group" class="w-full px-4 py-3 bg-slate-800/50 border border-red-500/30 rounded-xl text-white outline-none transition-all appearance-none cursor-pointer"> <option value="">Select Blood Group</option> <option value="A+">A+</option> <option value="A-">A-</option> <option value="B+">B+</option> <option value="B-">B-</option> <option value="AB+">AB+</option> <option value="AB-">AB-</option> <option value="O+">O+</option> <option value="O-">O-</option> <option value="custom">Other (Type manually)</option> </select>
+           <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-red-400 pointer-events-none" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+           </svg>
+          </div><input type="text" id="input-blood-group-custom" class="hidden w-full px-4 py-3 bg-slate-800/50 border border-red-500/30 rounded-xl text-white placeholder-red-400/50 outline-none transition-all mt-2" placeholder="Enter blood group manually">
+         </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+         <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Gravida</label> <input type="text" id="input-gravida" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="G">
+         </div>
+         <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Para</label> <input type="text" id="input-para" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="P">
+         </div>
+        </div>
+        <div class="bg-gradient-to-r from-purple-900/30 to-blue-900/30 border border-purple-500/30 rounded-xl p-4 mb-4">
+         <div class="flex items-center gap-2 mb-3">
+          <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <h4 class="text-purple-300 font-semibold orbitron text-sm">GESTATIONAL AGE CALCULATOR</h4>
+         </div>
+         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div><label class="block text-xs font-medium text-purple-300 mb-2 orbitron">LMP Date</label> <input type="text" id="input-lmp" maxlength="10" class="w-full px-3 py-2 bg-slate-800/50 border border-purple-500/30 rounded-lg text-white placeholder-purple-400/50 outline-none transition-all text-sm" placeholder="DD/MM/YYYY">
+          </div>
+          <div><label class="block text-xs font-medium text-purple-300 mb-2 flex items-center justify-between orbitron"> <span>POA (Weeks)</span> <span class="text-green-400 text-[10px] font-normal">Auto-calculated</span> </label> <input type="text" id="input-poa" class="w-full px-3 py-2 bg-slate-800/50 border border-green-500/30 rounded-lg text-green-300 placeholder-purple-400/50 outline-none transition-all text-sm font-semibold" placeholder="Auto">
+          </div>
+          <div><label class="block text-xs font-medium text-purple-300 mb-2 flex items-center justify-between orbitron"> <span>EDD</span> <span class="text-green-400 text-[10px] font-normal">Auto-calculated</span> </label> <input type="text" id="input-edd" maxlength="10" class="w-full px-3 py-2 bg-slate-800/50 border border-green-500/30 rounded-lg text-green-300 placeholder-purple-400/50 outline-none transition-all text-sm font-semibold" placeholder="DD/MM/YYYY">
+          </div>
+         </div>
+        </div>
+        <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">USS Corrected EDD</label> <input type="text" id="input-uss-edd" maxlength="10" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all" placeholder="DD/MM/YYYY">
+        </div>
+        <div><label class="block text-sm font-medium text-purple-300 mb-2 orbitron">Clinical History</label> <textarea id="input-history" rows="6" class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-xl text-white placeholder-purple-400/50 outline-none transition-all resize-none" placeholder="Enter detailed patient history, examination findings, investigations..."></textarea>
+        </div>
+        <div class="bg-gradient-to-r from-orange-900/30 to-red-900/30 border border-orange-500/30 rounded-xl p-4">
+         <div class="flex items-center gap-2 mb-3">
+          <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <h4 class="text-orange-400 font-semibold orbitron text-sm">ADD DAILY UPDATE</h4>
+         </div><textarea id="input-daily-update" rows="4" class="w-full px-4 py-3 bg-slate-800/50 border border-orange-500/30 rounded-xl text-white placeholder-orange-400/50 outline-none transition-all resize-none" placeholder="Enter today's update, progress notes, new findings..."></textarea>
+        </div>
+       </div>
+      </div>
+
+      <div class="border-t border-purple-500/20 bg-slate-900/80 px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
+       <div class="flex items-center gap-3">
+        <button id="delete-btn" onclick="confirmDelete()" class="hidden px-4 py-2 text-red-400 hover:bg-red-500/10 border border-red-500/30 rounded-lg transition-all text-sm font-medium orbitron"> DELETE </button> 
+        <button id="transfer-btn" onclick="showTransferModal()" class="hidden px-4 py-2 text-blue-400 hover:bg-blue-500/10 border border-blue-500/30 rounded-lg transition-all text-sm font-medium orbitron"> TRANSFER BED </button>
+       </div>
+       <div class="flex items-center gap-3 ml-auto">
+        <button id="edit-btn" onclick="toggleEditMode()" class="px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white rounded-lg transition-all font-medium orbitron"> ADD/UPDATE </button> 
+        <button id="save-btn" onclick="saveHistory()" class="hidden px-6 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white rounded-lg transition-all font-medium orbitron"> SAVE </button> 
+        <button id="cancel-btn" onclick="cancelEdit()" class="hidden px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-all font-medium orbitron"> CANCEL </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div id="delete-confirm" class="hidden absolute inset-0 z-[60] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center rounded-2xl">
+    <div class="text-center p-8 max-w-md">
+     <div class="w-20 h-20 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+     </div>
+     <h4 class="orbitron text-xl font-bold text-white mb-2">DELETE PATIENT RECORD?</h4>
+     <p class="text-purple-300 mb-6">This action cannot be undone. All patient history will be permanently removed.</p>
+     <div class="flex items-center justify-center gap-3">
+      <button onclick="hideDeleteConfirm()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-all font-medium orbitron"> CANCEL </button> 
+      <button onclick="deleteHistory()" class="px-6 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded-lg transition-all font-medium orbitron"> DELETE </button>
+     </div>
+    </div>
+   </div>
+
+   <div id="transfer-confirm" class="hidden absolute inset-0 z-[60] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center rounded-2xl overflow-auto">
+    <div class="text-center p-8 max-w-2xl w-full max-h-full overflow-y-auto">
+     <div class="w-20 h-20 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+      </svg>
+     </div>
+     <h4 class="orbitron text-xl font-bold text-white mb-2">TRANSFER PATIENT TO ANOTHER BED</h4>
+     <p id="transfer-info" class="text-purple-300 mb-4">Moving patient from <span class="text-blue-400 font-semibold">BED A1</span></p>
+     <p class="text-purple-400 text-sm mb-6">Select the destination bed. All history will be transferred.</p>
+     <div class="mb-6"><label class="block text-sm font-medium text-purple-300 mb-3 orbitron">SELECT DESTINATION BED</label>
+      <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-64 overflow-y-auto bg-slate-900/50 p-4 rounded-xl border border-purple-500/30">
+       <div id="transfer-bed-list"></div>
+      </div>
+     </div>
+     <div class="flex items-center justify-center gap-3">
+      <button onclick="hideTransferModal()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-all font-medium orbitron"> CANCEL </button> 
+      <button id="confirm-transfer-btn" onclick="confirmTransfer()" disabled class="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white rounded-lg transition-all font-medium orbitron disabled:opacity-50 disabled:cursor-not-allowed"> TRANSFER </button>
+     </div>
+    </div>
+   </div>
+
+   <div id="loading-overlay" class="hidden absolute inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center rounded-2xl">
+    <div class="flex flex-col items-center gap-4">
+     <svg class="animate-spin w-12 h-12 text-purple-500" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+     </svg><span class="text-purple-300 font-medium orbitron">PROCESSING...</span>
+    </div>
+   </div>
+
+  </div> <div id="welcome-modal" class="hidden fixed inset-0 z-[80]">
+   <div class="absolute inset-0 bg-black/90 backdrop-blur-md"></div>
+   <div class="absolute inset-0 flex items-center justify-center p-4">
+    <div class="hologram glow-border rounded-3xl p-8 max-w-lg w-full text-center modal-enter">
+     <div class="relative inline-block mb-6">
+      <div class="absolute inset-0 bg-green-500 blur-3xl opacity-50 rounded-full animate-pulse"></div>
+      <div class="relative w-24 h-24 mx-auto bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center">
+       <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg>
+      </div>
+     </div>
+     <h2 class="orbitron text-3xl font-bold text-white glow-text mb-4">WELCOME</h2>
+     <p id="welcome-name" class="text-purple-300 text-xl mb-2">Dr. Student Name</p>
+     <p class="text-purple-400 text-sm mb-8">Access granted to Gyn &amp; Obs Ward System</p>
+     <button onclick="closeWelcome()" class="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-semibold rounded-xl transition-all pulse-glow orbitron"> ENTER SYSTEM </button>
+     
+     <div class="mt-8 pt-6 border-t border-purple-500/20 text-center">
+      <p class="text-purple-300 font-bold orbitron tracking-widest text-lg glow-text">VITHAR CREATIONS</p>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+    // --- FIREBASE CONFIGURATION (Using Compat for seamless UI binding) ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyDU8Q4P8yf5ZjuoFZr40oawTlSrMtIzaMs",
+      authDomain: "gyn-and-obs.firebaseapp.com",
+      projectId: "gyn-and-obs",
+      storageBucket: "gyn-and-obs.firebasestorage.app",
+      messagingSenderId: "513808264803",
+      appId: "1:513808264803:web:a2ded540fb0684626c1256",
+      measurementId: "G-T1R597LR7G"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Group IV access codes (8-character randomized passwords)
+    const STUDENTS = {
+      'pX7@mK2$': 'Miss.Abdul Rasheed Afrin Banu',
+      'vN4#qR9!': 'Miss.Adikari Appuhamilage Pawani Maneesha Adikari',
+      'bT8$kL1&': 'Miss.Algama Koralalage Dilara Yasangi Perera',
+      'jW3!hP6*': 'Miss.Badurussaman Fathima Naseefa',
+      'cM9%yN4@': 'Miss.Bambarenda Hewage Shehara Nishadi Perera',
+      'rK2#fV7$': 'Miss.Baseer Sarjana',
+      'dH5@zX1!': 'Mr.Budgamuva Mudalige Asanka Priyasantha',
+      'gP4$bM8*': 'Miss.Dawata Mudiyanselage Namodhi Maleesha Sathsarani',
+      'tY7!nK3@': 'Miss.Dehiwaththage Dinithi Chathurnima',
+      'mR2#wJ5$': 'Miss.Dissanayaka Mudiyanselage Mohotti Walawwe Dulanjani Dissanayaka',
+      'kF8%pC2!': 'Miss.Ethige Maleesha Buddhini Silva',
+      'xN1$vH7@': 'Mr.Hettiarachchilage Dayan Nirmal Madhuranga',
+      'qL6!bT4#': 'Miss.Isuri Upeksha Charitha Gamage',
+      'zW3@mR8$': 'Miss.Jayasuriya Arachchige Tiny Himasha Perera',
+      'fK9#yP2!': 'Mr.Kandeepan Mohanabthan',
+      'hM4$cT7@': 'Miss.Kodikara Arachchige Chathumini Anjalika',
+      'pY1!wN6*': 'Miss.Krishnabala Sagithira',
+      'vR8@fK3$': 'Miss.Loku Balasooriyage Dasunika Thathsarani',
+      'bJ5#mT9!': 'Miss.Mahendrarasha Mathusha',
+      'nC2$zP4@': 'Miss.Mayoori Perinpanayagam',
+      'wK7!hV1#': 'Miss.Moorthy Suwathinee',
+      'tM4@rN8$': 'Mr.Nagapatham Thamilinban',
+      'yF9#bK2!': 'Mr.Nammuni Chathura Madhushanka De Soyza',
+      'cL3$pT7@': 'Mr.Nanthakumar Sivatharshan',
+      'mX6!vR4#': 'Mr.Rasamoorthy Hemakiri',
+      'kW1@hN9$': 'Miss.Seluxsika Soundararajan',
+      'rP8#zM3!': 'Miss.Shakeerthana Kamaleswaran',
+      'fT2$kC7@': 'Mr.Shanmugavel Dhuwakaran',
+      'dN5!bY1#': 'Mr.Sivalingarajah Sanjeevraj',
+      'xR9@mW4$': 'Miss.Sovini Rajendren',
+      'qK4#pT8!': 'Mr.Sriram Newjithan',
+      'zM7$vF2@': 'Miss.Thasayini Veerakulasingam',
+      'hT1!cN6#': 'Miss.Thavanathan Viruja',
+      'pW8@kR3$': 'Miss.Yerusika Kamaleswaran',
+      'mN3#yP9!': 'Mr.Yogeswaran Mayooran',
+      'vC7$bM4@': 'Mr.Al Ameen Afrin Shafeef',
+      'tK2!hW8#': 'Mr.Basnayake Mudiyanselage Ravindu Lakshitha Bandara Basnayake',
+      'fR6@zT1$': 'Miss.Ilango Shangavi',
+      'wP4#kN9!': 'Miss.Wisnaha Kadawarage Shani Pabasara Indeevaree',
+      'bM8$vC2@': 'Miss.Mohamed Yoosuf Fathima Faseela',
+      'yT3!pW7#': 'Miss.Raseeda Ramzani Rismi'
+    };
+
+    // Bed definitions
+    const GYN_BEDS = Array.from({ length: 15 }, (_, i) => `A${i + 1}`);
+    const OBS_D = ['D1', 'D2', 'D3', 'D4'];
+    const OBS_B = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7'];
+    const OBS_C = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'];
+    const OBS_E = ['E1', 'E2', 'E3', 'E4'];
+
+    // State
+    let patientData = [];
+    let currentBedId = null;
+    let currentUser = null;
+    let isEditMode = false;
+
+    // Authentication
+    function validateAccess() {
+      const code = document.getElementById('access-code').value.trim();
+      const errorDiv = document.getElementById('login-error');
+      
+      if (STUDENTS[code]) {
+        currentUser = STUDENTS[code];
+        sessionStorage.setItem('authUser', currentUser);
+        sessionStorage.setItem('authCode', code);
+        
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('welcome-modal').classList.remove('hidden');
+        document.getElementById('welcome-name').textContent = currentUser;
+        document.getElementById('access-code').value = '';
+        errorDiv.classList.add('hidden');
+      } else {
+        errorDiv.classList.remove('hidden');
+        document.getElementById('access-code').value = '';
+      }
+    }
+
+    function closeWelcome() {
+      document.getElementById('welcome-modal').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('logged-user').textContent = currentUser.split('.')[1] || 'USER';
+    }
+
+    function logout() {
+      sessionStorage.removeItem('authUser');
+      sessionStorage.removeItem('authCode');
+      currentUser = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // Check for existing session
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUser = sessionStorage.getItem('authUser');
+      if (savedUser) {
+        currentUser = savedUser;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        document.getElementById('logged-user').textContent = currentUser.split('.')[1] || 'USER';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('access-code').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') validateAccess();
+      });
+    });
+
+    // Realtime Firebase Listener
+    function initFirebase() {
+      db.collection("patients").onSnapshot((snapshot) => {
+        patientData = [];
+        snapshot.forEach((doc) => {
+          patientData.push({ ...doc.data() }); 
+        });
+        
+        updateBedStates();
+        updateActiveCount();
+        
+        if (currentBedId && !isEditMode) {
+          const record = patientData.find(p => p.bed_id === currentBedId);
+          if (record) {
+            displayHistory(record);
+          } else {
+            showNoHistory();
+          }
+        }
+      }, (error) => {
+        console.error("Error fetching data: ", error);
+        showToast('Failed to connect to database', 'error');
+      });
+    }
+
+    // Render beds
+    function renderBeds() {
+      renderBedSection('gyn-beds', GYN_BEDS);
+      renderBedSection('obs-d', OBS_D);
+      renderBedSection('obs-b', OBS_B);
+      renderBedSection('obs-c', OBS_C);
+      renderBedSection('obs-e', OBS_E);
+    }
+
+    function renderBedSection(containerId, beds) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      
+      beds.forEach(bedId => {
+        const btn = document.createElement('button');
+        btn.id = `bed-${bedId}`;
+        btn.className = 'bed-btn relative w-full aspect-square rounded-xl border-2 border-purple-500/30 bg-slate-800/50 hover:border-purple-500 flex items-center justify-center font-bold text-purple-300 hover:text-white transition-all orbitron';
+        btn.textContent = bedId;
+        btn.onclick = () => openModal(bedId);
+        container.appendChild(btn);
+      });
+    }
+
+    function updateBedStates() {
+      const allBeds = [...GYN_BEDS, ...OBS_D, ...OBS_B, ...OBS_C, ...OBS_E];
+      
+      allBeds.forEach(bedId => {
+        const btn = document.getElementById(`bed-${bedId}`);
+        if (!btn) return;
+        
+        const record = patientData.find(p => p.bed_id === bedId);
+        const hasData = !!record;
+        const hasUpdateToday = record && isToday(record.last_update_date);
+        
+        const oldBadge = btn.querySelector('.notification-badge');
+        if (oldBadge) oldBadge.remove();
+        
+        if (hasData) {
+          if (hasUpdateToday) {
+            btn.className = 'bed-btn relative w-full aspect-square rounded-xl border-2 border-orange-500 bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center font-bold text-white transition-all orbitron shadow-lg new-update-glow';
+            const badge = document.createElement('div');
+            badge.className = 'notification-badge absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white';
+            btn.appendChild(badge);
+          } else {
+            btn.className = 'bed-btn relative w-full aspect-square rounded-xl border-2 border-green-500 bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center font-bold text-white transition-all orbitron shadow-lg shadow-green-500/50';
+          }
+        } else {
+          btn.className = 'bed-btn relative w-full aspect-square rounded-xl border-2 border-purple-500/30 bg-slate-800/50 hover:border-purple-500 flex items-center justify-center font-bold text-purple-300 hover:text-white transition-all orbitron';
+        }
+      });
+    }
+
+    function updateActiveCount() {
+      document.getElementById('active-count').textContent = patientData.length;
+    }
+
+    // Modal functions
+    function openModal(bedId) {
+      if (!currentUser) {
+        showToast('Please log in first', 'error');
+        return;
+      }
+      
+      currentBedId = bedId;
+      isEditMode = false;
+      
+      document.getElementById('modal-title').textContent = `BED ${bedId}`;
+      document.getElementById('modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      
+      const record = patientData.find(p => p.bed_id === bedId);
+      
+      if (record) {
+        displayHistory(record);
+      } else {
+        showNoHistory();
+      }
+      
+      showViewMode();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentBedId = null;
+      isEditMode = false;
+    }
+
+    function showNoHistory() {
+      document.getElementById('no-history').classList.remove('hidden');
+      document.getElementById('history-content').classList.add('hidden');
+      document.getElementById('delete-btn').classList.add('hidden');
+    }
+
+    function displayHistory(record) {
+      document.getElementById('no-history').classList.add('hidden');
+      document.getElementById('history-content').classList.remove('hidden');
+      document.getElementById('delete-btn').classList.remove('hidden');
+      
+      document.getElementById('view-name').textContent = record.patient_name || '-';
+      document.getElementById('view-age').textContent = record.age || '-';
+      document.getElementById('view-diagnosis').textContent = record.diagnosis || '-';
+      document.getElementById('view-blood-group').textContent = record.blood_group || '-';
+      document.getElementById('view-gravida').textContent = record.gravida || '-';
+      document.getElementById('view-para').textContent = record.para || '-';
+      document.getElementById('view-poa').textContent = record.poa || '-';
+      document.getElementById('view-lmp').textContent = record.lmp || '-';
+      document.getElementById('view-edd').textContent = record.edd || '-';
+      document.getElementById('view-uss-edd').textContent = record.uss_edd || '-';
+      document.getElementById('view-history').textContent = record.history || '-';
+      
+      const dailyUpdatesEl = document.getElementById('view-daily-updates');
+      if (record.daily_updates && record.daily_updates.trim()) {
+        dailyUpdatesEl.textContent = record.daily_updates;
+      } else {
+        dailyUpdatesEl.textContent = 'No daily updates recorded yet.';
+      }
+      
+      document.getElementById('view-updated-by').textContent = record.updated_by || '-';
+      document.getElementById('view-updated-at').textContent = record.updated_at ? new Date(record.updated_at).toLocaleString() : '-';
+    }
+
+    function isToday(dateString) {
+      if (!dateString) return false;
+      const date = new Date(dateString);
+      const today = new Date();
+      return date.getDate() === today.getDate() &&
+             date.getMonth() === today.getMonth() &&
+             date.getFullYear() === today.getFullYear();
+    }
+
+    function calculatePOA(lmpDateString) {
+      if (!lmpDateString || lmpDateString.length !== 10) return '';
+      const parts = lmpDateString.split('/');
+      if (parts.length !== 3) return '';
+      const day = parseInt(parts[0]);
+      const month = parseInt(parts[1]) - 1;
+      const year = parseInt(parts[2]);
+      if (isNaN(day) || isNaN(month) || isNaN(year)) return '';
+      
+      const lmpDate = new Date(year, month, day);
+      const today = new Date();
+      const diffTime = today - lmpDate;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const weeks = Math.floor(diffDays / 7);
+      const days = diffDays % 7;
+      
+      if (weeks < 0) return '';
+      return `${weeks}+${days} weeks`;
+    }
+
+    function calculateEDD(lmpDateString) {
+      if (!lmpDateString || lmpDateString.length !== 10) return '';
+      const parts = lmpDateString.split('/');
+      if (parts.length !== 3) return '';
+      const day = parseInt(parts[0]);
+      const month = parseInt(parts[1]);
+      const year = parseInt(parts[2]);
+      if (isNaN(day) || isNaN(month) || isNaN(year)) return '';
+      
+      const lmpDate = new Date(year, month - 1, day);
+      const eddDate = new Date(lmpDate);
+      eddDate.setDate(eddDate.getDate() + 280);
+      
+      const eddDay = String(eddDate.getDate()).padStart(2, '0');
+      const eddMonth = String(eddDate.getMonth() + 1).padStart(2, '0');
+      const eddYear = eddDate.getFullYear();
+      
+      return `${eddDay}/${eddMonth}/${eddYear}`;
+    }
+
+    function showViewMode() {
+      isEditMode = false;
+      document.getElementById('view-mode').classList.remove('hidden');
+      document.getElementById('edit-mode').classList.add('hidden');
+      document.getElementById('edit-btn').classList.remove('hidden');
+      document.getElementById('save-btn').classList.add('hidden');
+      document.getElementById('cancel-btn').classList.add('hidden');
+      
+      const record = patientData.find(p => p.bed_id === currentBedId);
+      if (record) {
+        document.getElementById('delete-btn').classList.remove('hidden');
+        document.getElementById('transfer-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('transfer-btn').classList.add('hidden');
+      }
+    }
+
+    function toggleEditMode() {
+      isEditMode = true;
+      document.getElementById('view-mode').classList.add('hidden');
+      document.getElementById('edit-mode').classList.remove('hidden');
+      document.getElementById('edit-btn').classList.add('hidden');
+      document.getElementById('save-btn').classList.remove('hidden');
+      document.getElementById('cancel-btn').classList.remove('hidden');
+      document.getElementById('delete-btn').classList.add('hidden');
+      
+      const record = patientData.find(p => p.bed_id === currentBedId);
+      if (record) {
+        document.getElementById('input-name').value = record.patient_name || '';
+        document.getElementById('input-age').value = record.age || '';
+        document.getElementById('input-diagnosis').value = record.diagnosis || '';
+        
+        const bloodGroup = record.blood_group || '';
+        const bloodGroupSelect = document.getElementById('input-blood-group');
+        const bloodGroupCustom = document.getElementById('input-blood-group-custom');
+        const commonBloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+        
+        if (commonBloodGroups.includes(bloodGroup)) {
+          bloodGroupSelect.value = bloodGroup;
+          bloodGroupCustom.classList.add('hidden');
+        } else if (bloodGroup) {
+          bloodGroupSelect.value = 'custom';
+          bloodGroupCustom.classList.remove('hidden');
+          bloodGroupCustom.value = bloodGroup;
+        } else {
+          bloodGroupSelect.value = '';
+          bloodGroupCustom.classList.add('hidden');
+        }
+        
+        document.getElementById('input-gravida').value = record.gravida || '';
+        document.getElementById('input-para').value = record.para || '';
+        document.getElementById('input-poa').value = record.poa || '';
+        document.getElementById('input-lmp').value = record.lmp || '';
+        document.getElementById('input-edd').value = record.edd || '';
+        document.getElementById('input-uss-edd').value = record.uss_edd || '';
+        document.getElementById('input-history').value = record.history || '';
+        document.getElementById('input-daily-update').value = '';
+      } else {
+        document.getElementById('input-name').value = '';
+        document.getElementById('input-age').value = '';
+        document.getElementById('input-diagnosis').value = '';
+        document.getElementById('input-blood-group').value = '';
+        document.getElementById('input-blood-group-custom').classList.add('hidden');
+        document.getElementById('input-gravida').value = '';
+        document.getElementById('input-para').value = '';
+        document.getElementById('input-poa').value = '';
+        document.getElementById('input-lmp').value = '';
+        document.getElementById('input-edd').value = '';
+        document.getElementById('input-uss-edd').value = '';
+        document.getElementById('input-history').value = '';
+        document.getElementById('input-daily-update').value = '';
+      }
+    }
+
+    function cancelEdit() {
+      showViewMode();
+    }
+
+    async function saveHistory() {
+      const name = document.getElementById('input-name').value.trim();
+      const age = document.getElementById('input-age').value.trim();
+      const diagnosis = document.getElementById('input-diagnosis').value.trim();
+      
+      const bloodGroupSelect = document.getElementById('input-blood-group').value;
+      const bloodGroupCustom = document.getElementById('input-blood-group-custom').value.trim();
+      const bloodGroup = bloodGroupSelect === 'custom' ? bloodGroupCustom : bloodGroupSelect;
+      
+      const gravida = document.getElementById('input-gravida').value.trim();
+      const para = document.getElementById('input-para').value.trim();
+      const poa = document.getElementById('input-poa').value.trim();
+      const lmp = document.getElementById('input-lmp').value.trim();
+      const edd = document.getElementById('input-edd').value.trim();
+      const ussEdd = document.getElementById('input-uss-edd').value.trim();
+      const history = document.getElementById('input-history').value.trim();
+      const dailyUpdate = document.getElementById('input-daily-update').value.trim();
+
+      if (!name) {
+        showToast('Please enter patient name', 'error');
+        return;
+      }
+
+      showLoading(true);
+
+      const existingRecord = patientData.find(p => p.bed_id === currentBedId);
+      const now = new Date();
+      
+      let updatedDailyUpdates = existingRecord?.daily_updates || '';
+      let lastUpdateDate = existingRecord?.last_update_date || null;
+      
+      if (dailyUpdate) {
+        const timestamp = now.toLocaleString('en-GB', { 
+          day: '2-digit', month: '2-digit', year: 'numeric', 
+          hour: '2-digit', minute: '2-digit', hour12: true 
+        });
+        const updateEntry = `[${timestamp}] - ${currentUser}\n${dailyUpdate}\n\n`;
+        updatedDailyUpdates = updateEntry + updatedDailyUpdates;
+        lastUpdateDate = now.toISOString();
+      }
+      
+      const recordData = {
+        bed_id: currentBedId,
+        patient_name: name,
+        age: age,
+        diagnosis: diagnosis,
+        blood_group: bloodGroup,
+        gravida: gravida,
+        para: para,
+        poa: poa,
+        lmp: lmp,
+        edd: edd,
+        uss_edd: ussEdd,
+        history: history,
+        daily_updates: updatedDailyUpdates,
+        last_update_date: lastUpdateDate,
+        updated_by: currentUser,
+        updated_at: now.toISOString()
+      };
+
+      try {
+        await db.collection("patients").doc(currentBedId).set(recordData);
+        showLoading(false);
+        showViewMode();
+        if (dailyUpdate) {
+          showToast('History and daily update saved successfully', 'success');
+        } else {
+          showToast('History saved successfully', 'success');
+        }
+      } catch (error) {
+        console.error("Error saving record: ", error);
+        showLoading(false);
+        showToast('Failed to save. Please try again.', 'error');
+      }
+    }
+
+    function confirmDelete() {
+      document.getElementById('delete-confirm').classList.remove('hidden');
+    }
+
+    function hideDeleteConfirm() {
+      document.getElementById('delete-confirm').classList.add('hidden');
+    }
+
+    async function deleteHistory() {
+      hideDeleteConfirm();
+      showLoading(true);
+
+      try {
+        await db.collection("patients").doc(currentBedId).delete();
+        showLoading(false);
+        showNoHistory();
+        showViewMode();
+        showToast('History deleted', 'success');
+      } catch (error) {
+        console.error("Error deleting: ", error);
+        showLoading(false);
+        showToast('Failed to delete. Please try again.', 'error');
+      }
+    }
+
+    function showLoading(show) {
+      document.getElementById('loading-overlay').classList.toggle('hidden', !show);
+    }
+
+    function showToast(message, type = 'success') {
+      const existing = document.getElementById('toast');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-4 rounded-xl shadow-2xl z-[100] flex items-center gap-3 ${
+        type === 'success' ? 'bg-gradient-to-r from-green-600 to-emerald-600 text-white' : 'bg-gradient-to-r from-red-600 to-red-700 text-white'
+      } orbitron font-medium`;
+      toast.innerHTML = `
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          ${type === 'success' 
+            ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>'
+            : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>'
+          }
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function formatDateInput(input) {
+      input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, ''); 
+        if (value.length >= 2) {
+          value = value.substring(0, 2) + '/' + value.substring(2);
+        }
+        if (value.length >= 5) {
+          value = value.substring(0, 5) + '/' + value.substring(5, 9);
+        }
+        e.target.value = value;
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const lmpInput = document.getElementById('input-lmp');
+      const poaInput = document.getElementById('input-poa');
+      const eddInput = document.getElementById('input-edd');
+      const ussEddInput = document.getElementById('input-uss-edd');
+      const bloodGroupSelect = document.getElementById('input-blood-group');
+      const bloodGroupCustom = document.getElementById('input-blood-group-custom');
+      
+      formatDateInput(lmpInput);
+      formatDateInput(eddInput);
+      formatDateInput(ussEddInput);
+      
+      lmpInput.addEventListener('input', function() {
+        if (this.value.length === 10) {
+          const calculatedPOA = calculatePOA(this.value);
+          const calculatedEDD = calculateEDD(this.value);
+          
+          if (calculatedPOA) {
+            poaInput.value = calculatedPOA;
+            poaInput.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+            poaInput.style.color = 'rgb(134, 239, 172)';
+          }
+          if (calculatedEDD) {
+            eddInput.value = calculatedEDD;
+            eddInput.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+            eddInput.style.color = 'rgb(134, 239, 172)';
+          }
+        }
+      });
+      
+      bloodGroupSelect.addEventListener('change', function() {
+        if (this.value === 'custom') {
+          bloodGroupCustom.classList.remove('hidden');
+          bloodGroupCustom.focus();
+        } else {
+          bloodGroupCustom.classList.add('hidden');
+          bloodGroupCustom.value = '';
+        }
+      });
+    });
+
+    let selectedTransferBed = null;
+
+    function showTransferModal() {
+      const record = patientData.find(p => p.bed_id === currentBedId);
+      if (!record) return;
+      
+      const allBeds = [...GYN_BEDS, ...OBS_D, ...OBS_B, ...OBS_C, ...OBS_E];
+      const transferList = document.getElementById('transfer-bed-list');
+      transferList.innerHTML = '';
+      selectedTransferBed = null;
+      
+      document.getElementById('transfer-info').innerHTML = `Moving patient from <span class="text-blue-400 font-semibold">BED ${currentBedId}</span>`;
+      
+      allBeds.forEach(bedId => {
+        if (bedId === currentBedId) return; 
+        
+        const occupiedRecord = patientData.find(p => p.bed_id === bedId);
+        const isOccupied = !!occupiedRecord;
+        
+        const btn = document.createElement('button');
+        btn.className = `w-full aspect-square rounded-lg border-2 flex items-center justify-center font-bold text-sm orbitron transition-all ${
+          isOccupied 
+            ? 'border-red-500/30 bg-red-900/20 text-red-400 cursor-not-allowed' 
+            : 'border-purple-500/30 bg-slate-800/50 text-purple-300 hover:border-green-500 hover:bg-green-500/20 hover:text-green-300'
+        }`;
+        btn.textContent = bedId;
+        btn.disabled = isOccupied;
+        
+        if (!isOccupied) {
+          btn.onclick = () => selectTransferBed(bedId, btn);
+        }
+        
+        transferList.appendChild(btn);
+      });
+      
+      document.getElementById('transfer-confirm').classList.remove('hidden');
+      document.getElementById('confirm-transfer-btn').disabled = true;
+    }
+
+    function selectTransferBed(bedId, btnElement) {
+      const allBtns = document.querySelectorAll('#transfer-bed-list button');
+      allBtns.forEach(btn => {
+        if (!btn.disabled) {
+          btn.className = 'w-full aspect-square rounded-lg border-2 border-purple-500/30 bg-slate-800/50 text-purple-300 hover:border-green-500 hover:bg-green-500/20 hover:text-green-300 flex items-center justify-center font-bold text-sm orbitron transition-all';
+        }
+      });
+      
+      btnElement.className = 'w-full aspect-square rounded-lg border-2 border-green-500 bg-green-500/30 text-green-300 flex items-center justify-center font-bold text-sm orbitron transition-all';
+      selectedTransferBed = bedId;
+      document.getElementById('confirm-transfer-btn').disabled = false;
+    }
+
+    function hideTransferModal() {
+      document.getElementById('transfer-confirm').classList.add('hidden');
+      selectedTransferBed = null;
+    }
+
+    async function confirmTransfer() {
+      if (!selectedTransferBed) return;
+      
+      showLoading(true);
+      
+      const record = patientData.find(p => p.bed_id === currentBedId);
+      if (!record) {
+        showLoading(false);
+        return;
+      }
+      
+      const now = new Date();
+      const transferNote = `\n[TRANSFERRED from ${currentBedId} to ${selectedTransferBed} on ${now.toLocaleString('en-GB')} by ${currentUser}]\n`;
+      
+      const updatedRecord = {
+        ...record,
+        bed_id: selectedTransferBed,
+        daily_updates: transferNote + (record.daily_updates || ''),
+        last_update_date: now.toISOString(),
+        updated_by: currentUser,
+        updated_at: now.toISOString()
+      };
+      
+      try {
+        await db.collection("patients").doc(selectedTransferBed).set(updatedRecord);
+        await db.collection("patients").doc(currentBedId).delete();
+
+        showLoading(false);
+        hideTransferModal();
+        closeModal();
+        showToast(`Patient transferred to BED ${selectedTransferBed}`, 'success');
+      } catch (error) {
+        console.error("Error transferring: ", error);
+        showLoading(false);
+        showToast('Transfer failed. Please try again.', 'error');
+      }
+    }
+
+    // Initialize the app
+    renderBeds();
+    initFirebase();
+  </script>
+ </body>
+</html>
